@@ -2,7 +2,11 @@ name: release
 
 # Build release binaries for Windows, Linux and macOS whenever a tag
 # starting with "v" is pushed (e.g. v0.1.0), then attach them to a GitHub
-# release.
+# release. Four archives per release:
+#   translop-<tag>-x86_64-unknown-linux-gnu.tar.gz
+#   translop-<tag>-x86_64-pc-windows-msvc.zip
+#   translop-<tag>-x86_64-apple-darwin.tar.gz
+#   translop-<tag>-aarch64-apple-darwin.tar.gz
 on:
   push:
     tags:
@@ -21,19 +25,15 @@ jobs:
         include:
           - target: x86_64-unknown-linux-gnu
             os: ubuntu-latest
-            archive: translop-$TAG-x86_64-linux.tar.gz
             bin: translop
           - target: x86_64-pc-windows-msvc
             os: windows-latest
-            archive: translop-$TAG-x86_64-windows.zip
             bin: translop.exe
           - target: x86_64-apple-darwin
             os: macos-latest
-            archive: translop-$TAG-x86_64-macos.tar.gz
             bin: translop
           - target: aarch64-apple-darwin
             os: macos-latest
-            archive: translop-$TAG-aarch64-macos.tar.gz
             bin: translop
 
     steps:
@@ -55,8 +55,6 @@ jobs:
 
       - name: Build
         run: cargo build --release --target ${{ matrix.target }}
-        env:
-          CARGO_BUNDLE_SKIP: "1"
 
       - name: Prepare archive (unix)
         if: runner.os != 'Windows'
@@ -73,11 +71,12 @@ jobs:
         shell: pwsh
         run: |
           $ver = "${{ github.ref_name }}"
-          $dir = "translop-$ver"
+          $dir = "translop-$($ver.TrimStart('v'))"
           New-Item -ItemType Directory -Force -Path $dir | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/${{ matrix.bin }}" $dir
           Copy-Item README.md $dir -ErrorAction SilentlyContinue
-          Compress-Archive -Path $dir -DestinationPath "translop-$ver-windows.zip"
+          Compress-Archive -Path $dir `
+            -DestinationPath "translop-$ver-${{ matrix.target }}.zip"
 
       - name: Attach archives to the release
         uses: softprops/action-gh-release@v2

@@ -1,5 +1,6 @@
 target/
 shots/
 *.png
+!docs/images/*.png
 Cargo.lock
 *.part.png

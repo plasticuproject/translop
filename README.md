@@ -12,6 +12,8 @@ line tool that the app drives for you.
 
 ## Feature overview
 
+![Translop screenshot](docs/images/screenshot.png)
+
 - Open WAV/MP3/FLAC/OGG/… files (anything ffmpeg reads), or record from your microphone.
 - Waveform display: drag to highlight a section, click to move the play cursor,
   click outside the highlight to clear it.
