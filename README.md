@@ -1,7 +1,7 @@
 # Translop
 
-**Translop** is a desktop app that helps musicians work out notes, chords and
-rhythms from recordings. It slows audio down **without changing the pitch**,
+**Translop v0.2.0** is a desktop app that helps musicians work out notes,
+chords and rhythms from recordings. It slows audio down **without changing the pitch**,
 loops tricky sections, and shows spectrum, piano and tuning aids while the
 music plays — the classic transcription-assistant workflow (it does **not**
 generate sheet music or MIDI automatically).

@@ -290,8 +290,10 @@ impl PlaySettings {
     }
 }
 
-/// Build the ffmpeg audio filter graph for the current settings.
-pub fn build_graph(s: &PlaySettings) -> String {
+/// Build the ffmpeg audio filter graph for the current settings. When
+/// `rubberband_ok` is false, speed/pitch fall back to plain `atempo`
+/// (pitch shift unavailable).
+pub fn build_graph(s: &PlaySettings, rubberband_ok: bool) -> String {
     let mut parts: Vec<String> = Vec::new();
 
     // channel mixer: map input channels to stereo with gains
@@ -339,20 +341,43 @@ pub fn build_graph(s: &PlaySettings) -> String {
         ));
     }
 
-    // pitch shift in semitones + cents via rubberband (ratio = 2^((semis + cents/100)/12))
-    if !s.is_neutral_pitch() {
-        let ratio = 2.0f32.powf((s.pitch_semitones + s.pitch_cents / 100.0) / 12.0);
-        parts.push(format!("rubberband=pitch={ratio:.6}:transients=crisp"));
+    // ===== engine =========================================================
+    // v0.2.0: when ffmpeg's rubberband filter is present, run ONE high-quality
+    // rubberband stage (tempo + pitch together, formants preserved, crisp
+    // transients). Rubberband is a phase-vocoder + time-domain hybrid (the
+    // same class of engine the classic transcription assistants use), and a
+    // single stage both sounds noticeably better than atempo+rubberband
+    // stacked and tracks the selection-loop end exactly. The atempo fallback
+    // keeps working whenever the rubberband filter is missing (probed into
+    // rubberband_ok at startup).
+    let want_speed = f64::from(s.speed).clamp(0.05, 4.0);
+    let want_pitch = if s.is_neutral_pitch() {
+        1.0
+    } else {
+        2.0f64.powf((f64::from(s.pitch_semitones) + f64::from(s.pitch_cents) / 100.0) / 12.0)
+    };
+    let nearly_1 = |x: f64| (x - 1.0).abs() < 1e-4;
+    if rubberband_ok && (!nearly_1(want_speed) || !nearly_1(want_pitch)) {
+        parts.push(format!(
+            "rubberband=tempo={:.6}:pitch={:.6}:transients=crisp",
+            1.0 / want_speed,
+            want_pitch
+        ));
+    } else {
+        // fallback: plain atempo chain for speed (pitch untouched);
+        // rubberband pitch-only when a shift is requested but tempo is 1.0
+        let mut speed = want_speed;
+        while speed < 0.5 {
+            parts.push("atempo=0.5".to_string());
+            speed *= 2.0;
+        }
+        if !nearly_1(speed) {
+            parts.push(format!("atempo={speed:.6}"));
+        }
+        if !nearly_1(want_pitch) && rubberband_ok {
+            parts.push(format!("rubberband=pitch={want_pitch:.6}:transients=crisp"));
+        }
     }
-
-    // speed change without pitch change: atempo (0.5..=100 per instance on
-    // modern ffmpeg; for slower we chain halving instances)
-    let mut speed = s.speed.clamp(0.05, 4.0);
-    while speed < 0.5 {
-        parts.push("atempo=0.5".to_string());
-        speed *= 2.0;
-    }
-    parts.push(format!("atempo={:.3}", speed));
 
     // master level
     if s.master_db != 0.0 {
@@ -418,11 +443,11 @@ impl PlayerJob {
         settings: &PlaySettings,
         rubberband_ok: bool,
     ) -> Result<PlayerJob, String> {
-        let mut settings = settings.clone();
-        if !rubberband_ok {
-            settings.pitch_semitones = 0.0;
-        }
-        let graph = build_graph(&settings);
+        let settings = settings.clone();
+        // with rubberband available there is no need to zero out the pitch:
+        // the single-stage engine handles tempo+pitch together. Without it
+        // the pitch is dropped (atempo cannot shift pitch).
+        let graph = build_graph(&settings, rubberband_ok);
         let graph_used_rubberband = graph.contains("rubberband");
 
         let mut cmd = Command::new("ffmpeg");

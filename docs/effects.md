@@ -8,6 +8,15 @@ with playback stopped, the new value simply applies next time you play.
 ## Speed (no pitch change)
 
 - Slider 10–200 %, presets ¼/½/¾/1×/1½/2×.
+- **Engine (v0.2.0):** when your ffmpeg ships the `rubberband` filter, speed
+  and pitch run through **one** rubberband stage
+  (`rubberband=tempo=…:pitch=…:transients=crisp`) — a phase-vocoder /
+  stretched time-domain hybrid of the same class as the engine inside the
+  original Transcribe! program. One stage (instead of atempo stacked on a
+  pitch-only rubberband) keeps formants, transients and stereo image cleanly
+  intact and stays sample-locked to the selection loop end. Without the
+  rubberband filter the app falls back to ffmpeg `atempo` for speed, and the
+  pitch control is disabled (atempo is pitch-preserving only).
 - Implemented with ffmpeg `atempo` (chained when slower than 0.5×), so the
   pitch stays put while time stretches. At half speed the loop math converts
   ffmpeg's output-time progress back to track time, so loops still turn
