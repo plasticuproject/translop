@@ -1,0 +1,5 @@
+target/
+shots/
+*.png
+Cargo.lock
+*.part.png

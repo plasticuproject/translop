@@ -1,0 +1,14 @@
+[package]
+name = "transcribe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eframe = { version = "0.31", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+rfd = "0.15"
+libloading = "0.8"
+
+[[bin]]
+name = "transcribe"
+path = "src/main.rs"

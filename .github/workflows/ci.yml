@@ -1,0 +1,26 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - name: Install Linux system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb1-dev libxkbcommon-dev libwayland-dev \
+            libasound2-dev libudev-dev ffmpeg
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+        continue-on-error: true
+      - run: cargo clippy -- -D warnings
+        continue-on-error: true
+      - run: cargo build
