@@ -101,6 +101,9 @@ pub struct TranscribeApp {
     pub tuner: Option<(f32, f32)>,
     pub tuner_at: Instant,
     pub pos: f64,
+    pub view_start: f64,   // left edge of the visible wave window (seconds)
+    pub view_span: f64,    // visible time span; 0 = show the whole track
+    pub follow_cursor: bool, // auto-scroll the zoomed view while playing
     pub shown_title: String,
     pub rec: Option<crate::audio::RecordJob>,
     pub rec_path: Option<String>,
@@ -143,6 +146,9 @@ impl TranscribeApp {
             tuner: None,
             tuner_at: std::time::Instant::now(),
             pos: 0.0,
+            view_start: 0.0,
+            view_span: 0.0, // 0 = fit the whole track
+            follow_cursor: true,
             shown_title: String::new(),
             rec: None,
             rec_path: None,

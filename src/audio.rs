@@ -477,6 +477,11 @@ impl PlayerJob {
         matches!(self.child.try_wait(), Ok(Some(_)))
     }
 
+    /// Did ffmpeg reach the end of the track on its own (exit status 0)?
+    pub fn ended_naturally(&mut self) -> bool {
+        matches!(self.child.try_wait(), Ok(Some(st)) if st.success())
+    }
+
     /// Stop playback: ask ffmpeg politely (SIGTERM) first so the audio device
     /// stream closes cleanly and no sound lingers, then make sure it is gone.
     pub fn halt(&mut self) {

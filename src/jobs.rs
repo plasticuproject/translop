@@ -112,9 +112,42 @@ impl TranscribeApp {
             }
         }
 
+        // reap a player that finished on its own, so stopped/finished jobs
+        // never linger and the cursor parks at the right time
+        let mut playing = false;
+        let mut finished = None;
+        let mut job_done = false;
+        let track_dur = self.track_dur();
+        if let Some(job) = self.player.as_mut() {
+            if job.exited() {
+                let t = job.position().min(track_dur);
+                finished = if job.ended_naturally() { None } else { Some(t) };
+                job_done = true;
+            } else {
+                playing = true;
+            }
+        }
+        if job_done {
+            self.player = None;
+            self.pos = finished.unwrap_or(track_dur);
+        }
+        if !playing && self.loop_round_start.is_some() {
+            self.loop_round_start = None;
+        }
+
         // the wave cursor follows playback; the 50 ms repaint keeps it moving
         if let Some(job) = &self.player {
             self.pos = job.position();
+            // keep the zoomed view on the cursor while playing
+            if self.follow_cursor && self.view_span > 0.0 && playing {
+                let dur = self.track_dur();
+                if self.pos < self.view_start + 0.08 * self.view_span
+                    || self.pos > self.view_start + 0.95 * self.view_span
+                {
+                    self.view_start = (self.pos - 0.3 * self.view_span)
+                        .clamp(0.0, (dur - self.view_span).max(0.0));
+                }
+            }
             ctx.request_repaint_after(std::time::Duration::from_millis(50));
         }
 
