@@ -2,7 +2,7 @@
 
 use super::state::{TranscribeApp, C_LABEL};
 use eframe::egui;
-use egui::{Button, Color32, FontId, Layout, RichText, Sense, Vec2};
+use egui::{Button, Color32, FontId, Layout, Pos2, Rect, RichText, Sense, Vec2};
 
 impl TranscribeApp {
     pub fn top_chrome(&mut self, ui: &mut egui::Ui) {
@@ -165,7 +165,33 @@ impl TranscribeApp {
                 self.loop_here();
             }
             ui.separator();
-            if ib(ui, "∿", "Analyse the spectrum at the play position").clicked() {
+            // spectrum-analyse button: a small 4-bar spectrum icon so it can
+            // never be confused with the two-bar stop button next to it
+            let (srect, sresp) =
+                ui.allocate_exact_size(Vec2::new(30.0, 24.0), Sense::click());
+            let sresp = sresp
+                .on_hover_text("Analyse the spectrum at the play position")
+                .on_hover_cursor(egui::CursorIcon::PointingHand);
+            let visuals = ui.visuals();
+            let bg = if sresp.hovered() || sresp.clicked() {
+                visuals.widgets.hovered.bg_fill
+            } else {
+                visuals.widgets.inactive.bg_fill
+            };
+            let sp = ui.painter();
+            sp.rect_filled(srect, 4.0, bg);
+            for (k, bh) in [6.0f32, 10.0, 14.0, 8.0].iter().enumerate() {
+                let x0 = srect.left() + 6.0 + k as f32 * 5.0;
+                sp.rect_filled(
+                    Rect::from_min_max(
+                        Pos2::new(x0, srect.bottom() - 5.0 - bh),
+                        Pos2::new(x0 + 3.5, srect.bottom() - 5.0),
+                    ),
+                    0.0,
+                    super::state::C_ACCENT,
+                );
+            }
+            if sresp.clicked() {
                 self.request_spectrum_now();
             }
             for (i, name) in ["Loops", "Text"].iter().enumerate() {

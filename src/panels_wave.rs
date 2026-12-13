@@ -240,17 +240,23 @@ impl TranscribeApp {
             }
         }
 
-        // ---- wheel zoom around the pointer ------------------------------
+        // ---- wheel: scroll the view; Ctrl+wheel / pinch zooms -----------
         // egui's zoom_delta is 1.0 when idle: only the DEVIATION zooms.
-        // Gate on actually hovering the wave so stray input can't scroll it.
-        let (zoom_delta, scroll_x) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta.x));
-        let scroll = (zoom_delta - 1.0) * 8.0 + scroll_x;
-        if scroll != 0.0 && resp.hovered() {
-            let anchor = resp
-                .interact_pointer_pos()
-                .map(|pp| t_at(pp.x))
-                .unwrap_or((v0 + v1) / 2.0);
-            self.wheel_zoom(scroll, anchor, dur);
+        // Gate everything on actually hovering the wave.
+        let (zoom_delta, sd) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta));
+        if resp.hovered() {
+            if (zoom_delta - 1.0).abs() > 0.001 {
+                let anchor = resp
+                    .interact_pointer_pos()
+                    .map(|pp| t_at(pp.x))
+                    .unwrap_or((v0 + v1) / 2.0);
+                self.wheel_zoom((zoom_delta - 1.0) * 8.0, anchor, dur);
+            } else if self.view_span > 0.0 && (sd.x != 0.0 || sd.y != 0.0) {
+                // plain wheel / trackpad: scroll the view with the pointer
+                let per_px = self.view_span / wave.width().max(1.0) as f64;
+                self.scroll_view(-(sd.x as f64) * per_px);
+                self.scroll_view(-(sd.y as f64) * per_px);
+            }
         }
     }
 
