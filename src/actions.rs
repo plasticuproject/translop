@@ -64,6 +64,32 @@ impl TranscribeApp {
         }
     }
 
+    /// Close the loaded file: stop playback, forget the track, selection,
+    /// loops and spectrum, and reset the view so a new file can be opened.
+    /// Notes are kept (they are the person's work, not the file's).
+    pub fn close_file(&mut self) {
+        if self.track().is_none() {
+            self.say("No file is open");
+            return;
+        }
+        self.player = None; // dropping the job stops ffmpeg politely
+        self.pos = 0.0;
+        self.sel_start = 0.0;
+        self.sel_end = 0.0;
+        self.dragging = false;
+        self.loops.clear();
+        self.active_loop = usize::MAX;
+        self.loop_round_start = None;
+        self.spectrum = None;
+        self.spec_rx = None;
+        self.spec_request = None;
+        self.tuner = None;
+        self.view_start = 0.0;
+        self.view_span = 0.0;
+        self.state = LoadState::Empty; // frees samples and peaks
+        self.say("File closed — use File > Open for another one");
+    }
+
     pub fn sync_settings(&mut self, s: &mut crate::audio::PlaySettings) {
         s.ch_gain_db = self.mixer.gain;
         s.ch_mute = self.mixer.mute;

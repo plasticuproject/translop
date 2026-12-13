@@ -16,7 +16,8 @@ line tool that the app drives for you.
 
 - Open WAV/MP3/FLAC/OGG/… files (anything ffmpeg reads), or record from your microphone.
 - Waveform display: drag to highlight a section, click to move the play cursor,
-  click outside the highlight to clear it.
+  click outside the highlight to clear it. Mouse wheel scrolls/zooms; a nav
+  strip offers jump/scroll/zoom controls and a follow-cursor toggle.
 - **Speed 10–200 %** without pitch change (½/¾/1 presets etc.), pitch shift
   ±12 semitones plus fine tuning in cents (uses ffmpeg `rubberband` when
   available), stereo balance, 3-band EQ, master level — all in the floating
@@ -25,8 +26,8 @@ line tool that the app drives for you.
   content, e.g. to isolate sides).
 - **Loops**: save any selection as a named loop (A, B, C…), `Go` jumps
   straight in and repeats it; the selection also repeats on its own.
-- **Spectrum strip** (log frequency bars at the play position) and a
-  **piano strip** that lights up the currently sounding key.
+- **Spectrum strip** (log frequency bars, see [docs/spectrum.md](docs/spectrum.md))
+  and a **piano strip** that lights up the currently sounding key.
 - **Tuning aid** readout (note name, Hz, cents deviation, green when within
   10 cents) and a multi-item **text/notepad pane** you can save to a file.
 - Playback follow-cursor, selection repeat, keyboard shortcuts
@@ -64,9 +65,9 @@ temp directory and opens it when you press record again.
 
 - [docs/usage.md](docs/usage.md) — the main window, playback, loops, saving text.
 - [docs/effects.md](docs/effects.md) — every effect and what it does.
+- [docs/spectrum.md](docs/spectrum.md) — how the spectrum analyzer works and
+  what it shows.
 - [docs/troubleshooting.md](docs/troubleshooting.md) — common setup problems.
-- [.github/workflows/release.yml](.github/workflows/release.yml) — how release
-  builds for Windows/Linux/macOS are produced on `v*` tags.
 
 ## How it was made
 
@@ -83,4 +84,4 @@ source (small modules: `state`, `actions`, `jobs`, `audio`, `dsp`,
 
 ## License
 
-MIT — see your repository settings; add a LICENSE file if you fork this.
+MIT — see the LICENSE file (add your own if you fork this).

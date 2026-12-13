@@ -32,6 +32,10 @@ impl TranscribeApp {
                     ui.close_menu();
                     self.open_file();
                 }
+                if ui.button("Close file").clicked() {
+                    ui.close_menu();
+                    self.close_file();
+                }
                 ui.separator();
                 if ui.button("Save text As...").clicked() {
                     ui.close_menu();

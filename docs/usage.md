@@ -22,6 +22,9 @@
 - **File > Open…** or the toolbar folder button. Everything ffmpeg can read
   works (WAV, MP3, FLAC, OGG, M4A…). The waveform, duration and channel
   count appear; the status line shows what loaded.
+- **File > Close file** stops playback and forgets everything belonging to
+  the file (waveform, selection, loops, spectrum, view zoom) so you can
+  start fresh with a different file. Notes you typed are kept.
 - **Sound > Record new audio…** records your default microphone into a WAV;
   press it again to finish and load the recording.
 - `--open file.wav` on the command line loads a file at startup.
@@ -71,6 +74,14 @@ dragging the cursor past the edge scrolls the view with playback.
   - a small round-timer bar,
   - **×** to remove.
 - Edit > Select all / Clear selection work as keyboard-free alternatives.
+
+## Spectrum analyzer
+
+The dark strip above the piano shows the frequency content at the play
+cursor: click the toolbar's 4-bar icon (or Spectrum > Analyse at play
+position) to take a reading there. Bars are log-spaced frequency bands with
+musical tick marks; the tallest band is loudest. Details, how to read it and
+what the shapes mean: [spectrum.md](spectrum.md).
 
 ## Notes pane
 
