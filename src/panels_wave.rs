@@ -130,15 +130,18 @@ impl TranscribeApp {
         // waveform, only for the columns inside the view window
         if let Some(track) = self.track() {
             let n = track.peaks.len();
+            let amp_max = track
+                .peaks
+                .iter()
+                .fold(0.0f32, |m, x| m.max(x[0].abs()).max(x[1].abs()));
             if n > 0 && wave.width() > 8.0 && dur > 0.0 {
                 let full = n as f64 / dur; // peaks per second
                 let i0 = ((v0 * full) as usize).min(n);
                 let i1 = ((((v1 * full) as usize) + 1).min(n)).max(i0 + 1).min(n);
                 let sub = i1 - i0;
                 if sub > 0 {
-                    // thin out when zoomed out so we draw <= one line per pixel
+                    // thin out when zoomed out so we draw <= one bar per pixel
                     let step = ((sub as f32 / wave.width()).ceil() as usize).max(1);
-                    let colw = wave.width() / n as f32;
                     let midy = wave.center().y;
                     let h = wave.height() * 0.47;
                     for k in (0..sub).step_by(step) {
@@ -147,15 +150,23 @@ impl TranscribeApp {
                         let t1 = (i + 1) as f64 / full;
                         let inside = t1 > sa && t0 < sb;
                         let [l, r] = track.peaks[i];
-                        let amp = (0.5 * (l.max(r))).min(1.0) * h;
-                        if amp >= 0.5 {
+                        // scale relative to the track's own peak so quiet
+                        // recordings still render a clearly visible wave
+                        let amp = (l.max(r) / amp_max.max(0.02)).min(1.0) * h;
+                        if amp >= 0.4 {
                             let x = wave.left() + ((t0 - v0) / span) as f32 * wave.width();
-                            p.line_segment(
-                                [Pos2::new(x, midy - amp), Pos2::new(x, midy + amp)],
-                                Stroke::new(
-                                    (colw * step as f32).max(1.2),
-                                    if inside { C_WAVE_IN } else { C_WAVE_OUT },
+                            // filled bar, centred on the column; never wider
+                            // than its own spacing so zoomed-out views keep
+                            // visible gaps between columns
+                            let w = (wave.width() / (sub / step) as f32 * 0.85)
+                                .clamp(1.0, 5.0);
+                            p.rect_filled(
+                                Rect::from_min_max(
+                                    Pos2::new(x - w * 0.5, midy - amp),
+                                    Pos2::new(x + w * 0.5, midy + amp),
                                 ),
+                                0.0,
+                                if inside { C_WAVE_IN } else { C_WAVE_OUT },
                             );
                         }
                     }
@@ -230,9 +241,11 @@ impl TranscribeApp {
         }
 
         // ---- wheel zoom around the pointer ------------------------------
+        // egui's zoom_delta is 1.0 when idle: only the DEVIATION zooms.
+        // Gate on actually hovering the wave so stray input can't scroll it.
         let (zoom_delta, scroll_x) = ui.input(|i| (i.zoom_delta(), i.smooth_scroll_delta.x));
-        let scroll = zoom_delta * 4.0 + scroll_x;
-        if scroll != 0.0 {
+        let scroll = (zoom_delta - 1.0) * 8.0 + scroll_x;
+        if scroll != 0.0 && resp.hovered() {
             let anchor = resp
                 .interact_pointer_pos()
                 .map(|pp| t_at(pp.x))

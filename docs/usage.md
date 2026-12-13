@@ -30,10 +30,31 @@
 
 - **Play** button or `Space`: plays from the cursor, or from the start of a
   selected region.
-- **Stop** or `Space` again: stops and parks the cursor where it stopped.
+- **Stop** or `Space` again: stops and parks the cursor where it stopped
+  (a finished track parks the cursor at the end and is fully released).
 - The blue/orange cursor follows playback in real time.
+- **Click anywhere on the wave while it plays**: the sound jumps there and
+  keeps playing from that spot.
 - With a section selected, playback **repeats that section** automatically
   until you stop (transcription-style practice).
+
+## Wave navigation and zoom
+
+The strip above the wave holds:
+
+| Control | Action |
+|---------|--------|
+| ⏮ / ⏭   | jump to the start / end |
+| ⏪ / ⏩  | jump half a page back / forward |
+| ⬅ / ➡   | scroll the zoomed view without moving the cursor |
+| − / +   | zoom out / in around the view centre |
+| fit     | show the whole track again |
+| follow  | when on, the zoomed view scrolls to keep the playing cursor in sight |
+
+Zoom with the **mouse wheel over the wave** (zooms around the pointer; on
+most systems also `Ctrl`+wheel). While zoomed in only the visible window of
+the track is drawn, the readout above the wave shows the visible span, and
+dragging the cursor past the edge scrolls the view with playback.
 
 ## Selecting and looping
 

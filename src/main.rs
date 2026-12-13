@@ -147,8 +147,11 @@ impl eframe::App for TranscribeApp {
             .frame(egui::Frame::new().fill(C_WAVE_BG))
             .show(ctx, |ui| {
                 let screen = ctx.screen_rect();
-                self.shot_capture_ui(ctx, ui);
                 self.central(ui);
+                // AFTER central: the capture must be the last primitive of
+                // this layer, or shapes painted later never make it into the
+                // shot (they draw after the readback).
+                self.shot_capture_ui(ctx, ui);
                 let _ = screen;
             });
 
