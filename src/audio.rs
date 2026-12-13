@@ -358,10 +358,12 @@ pub fn build_graph(s: &PlaySettings, rubberband_ok: bool) -> String {
     };
     let nearly_1 = |x: f64| (x - 1.0).abs() < 1e-4;
     if rubberband_ok && (!nearly_1(want_speed) || !nearly_1(want_pitch)) {
+        // rubberband's tempo parameter IS the speed multiplier: tempo=0.5
+        // halves the tempo (duration doubles, slower playback). Feeding it
+        // 1/speed inverts the control (that was the v0.2.0 regression).
         parts.push(format!(
             "rubberband=tempo={:.6}:pitch={:.6}:transients=crisp",
-            1.0 / want_speed,
-            want_pitch
+            want_speed, want_pitch
         ));
     } else {
         // fallback: plain atempo chain for speed (pitch untouched);
